@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💘 A tiny question…</title>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --card: rgba(255,255,255,0.06);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.72);
+      --accent: #ff4d6d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(1200px 800px at 50% 30%, rgba(255,77,109,0.18), transparent 60%),
+                  radial-gradient(900px 700px at 80% 80%, rgba(120,120,255,0.10), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      padding: 24px;
+    }
+    .card {
+      width: min(680px, 100%);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+    }
+    .title {
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(255,77,109,0.75);
+    }
+    .typebox {
+      font-size: 20px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      min-height: 210px;
+    }
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      margin-left: 2px;
+      border-bottom: 2px solid rgba(255,255,255,0.8);
+      transform: translateY(-2px);
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .actions {
+      margin-top: 18px;
+      display: none;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+    button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.09); }
+    .yes {
+      background: rgba(255,77,109,0.18);
+      border-color: rgba(255,77,109,0.35);
+    }
+    .yes:hover { background: rgba(255,77,109,0.24); }
+    .hint {
+      margin-top: 12px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.60);
+    }
+
+    /* "No" button runaway positioning */
+    .no-wrap { position: relative; }
+    #noBtn {
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .result {
+      margin-top: 16px;
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      color: var(--muted);
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+    .confetti span {
+      position: absolute;
+      top: -10px;
+      width: 10px;
+      height: 14px;
+      opacity: 0.9;
+      transform: rotate(15deg);
+      animation: fall 1.8s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0.95; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title"><span class="dot"></span> a message for you</div>
+
+    <div class="typebox" id="typebox"><span class="cursor" aria-hidden="true"></span></div>
+
+    <div class="actions" id="actions">
+      <button class="yes" id="yesBtn">Yes 💘</button>
+      <span class="no-wrap">
+        <button id="noBtn">No 🙃</button>
+      </span>
+    </div>
+
+    <div class="result" id="result"></div>
+    <div class="hint" id="hint">Tip: click anywhere to speed up typing.</div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    // ✨ Customize these lines
+    const lines = [
+      "Hey love,",
+      "",
+      "I’ve been thinking about you a lot.",
+      "About your laugh… the way you make ordinary days feel softer.",
+      "",
+      "So I made you something small and simple:",
+      "a little moment… just for us.",
+      "",
+      "Will you be my Valentine? 💖"
+    ];
+
+    // Optional: Customize what happens after "Yes"
+    const yesMessage = [
+      "Yay. That’s my favorite answer.",
+      "",
+      "Date details:",
+      "🗓️ Feb 14",
+      "⏰ 19:30",
+      "📍 (your place / restaurant / surprise)",
+      "",
+      "Dress code: whatever makes you feel beautiful.",
+      "I’ll handle the rest. 💘"
+    ].join("\n");
+
+    const typebox = document.getElementById("typebox");
+    const actions = document.getElementById("actions");
+    const result = document.getElementById("result");
+    const hint = document.getElementById("hint");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const confetti = document.getElementById("confetti");
+
+    let text = lines.join("\n");
+    let i = 0;
+    let speed = 28; // smaller = faster
+    let typing = true;
+
+    function renderTyped(chars) {
+      // Keep cursor at end
+      typebox.innerHTML = escapeHtml(chars) + '<span class="cursor" aria-hidden="true"></span>';
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function type() {
+      if (i <= text.length) {
+        renderTyped(text.slice(0, i));
+        i++;
+        setTimeout(type, speed);
+      } else {
+        typing = false;
+        actions.style.display = "flex";
+        hint.textContent = "Go on 🙂";
+      }
+    }
+
+    // Click anywhere to speed up typing
+    document.addEventListener("click", () => {
+      if (typing) speed = 6;
+    });
+
+    // Runaway "No" button
+    function moveNoButton() {
+      const card = document.querySelector(".card");
+      const rect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // card inner bounds for movement
+      const padding = 18;
+      const maxX = rect.width - btnRect.width - padding * 2;
+      const maxY = 80; // keep it near the action row
+
+      const x = Math.random() * maxX + padding;
+      const y = Math.random() * maxY + 0;
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    }
+
+    // Make it run on hover (desktop) and on touchstart (mobile)
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    // “Yes” behavior
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      result.textContent = yesMessage;
+      actions.style.display = "none";
+      hint.textContent = "I love you 💘";
+      launchConfetti();
+    });
+
+    function launchConfetti() {
+      confetti.style.display = "block";
+      confetti.innerHTML = "";
+      const pieces = 70;
+      for (let p = 0; p < pieces; p++) {
+        const s = document.createElement("span");
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.animationDelay = (Math.random() * 0.5) + "s";
+        s.style.transform = `rotate(${Math.random() * 180}deg)`;
+        s.style.borderRadius = (Math.random() > 0.6 ? "999px" : "3px");
+
+        // random-ish colors without libraries
+        const palette = ["#ff4d6d","#ffd166","#06d6a0","#4cc9f0","#c77dff","#ffffff"];
+        s.style.background = palette[Math.floor(Math.random() * palette.length)];
+        confetti.appendChild(s);
+      }
+      setTimeout(() => (confetti.style.display = "none"), 2200);
+    }
+
+    // Start typing
+    renderTyped("");
+    type();
+  </script>
+</body>
+</html>
